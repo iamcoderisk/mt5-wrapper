@@ -4,7 +4,7 @@ manager = MT5Manager.ManagerAPI()
 import sys
 import os
 import random
-
+from users.UserModel import UserModel
 # Add the directory of the Conn module to the system path
 sys.path.append(os.path.abspath('conn'))
 sys.path.append(os.path.abspath('generatepass'))
@@ -20,20 +20,22 @@ if manager.Connect(connect_instance.getLoginAddress(), connect_instance.getLogin
     # create a user
     user = MT5Manager.MTUser(manager)
     # fill in the required fields: group, leverage, first and last name
-    user.Group = "demo\ASSEX_STD_U"
-    user.Leverage = 1000
-    user.FirstName = "Inemesit"
-    user.LastName = "sunday"
-    user.EMail = "wayofmarcel6@gmail.com"
+    user.Group = "real\\ASSEX_STANDARD_U"
+    user.Leverage = 10000
+    user.FirstName = "Prince"
+    user.LastName = "Darlington"
+    user.EMail = "ekeminyd@gmail.com"
     user.Phone = "08141261989"
-    user_balance = 10000
+    user_balance = 100000
     # user. = random.randint(1000000, 9999999)
     # user.
     user.Country = "Nigeria"
     # add a user to the server
     trader_password = random_pass.generate()
+
+    investor_password = random_pass.generate()
     
-    if not manager.UserAdd(user, trader_password, trader_password):
+    if not manager.UserAdd(user, trader_password, investor_password):
         # adding failed with an error
         error = MT5Manager.LastError()
         # no more logins
@@ -50,7 +52,7 @@ if manager.Connect(connect_instance.getLoginAddress(), connect_instance.getLogin
             print(f"User was not added: {MT5Manager.LastError()}")
     else:
         # user added successfully
-        print(f"User {user.Login} was added, Trader password: {trader_password} ")
+        print(f"User {user.Login} was added, Trader password: {trader_password} investor password {investor_password} ")
         # deposit balance
         deal_id = manager.DealerBalance(user.Login, user_balance, MT5Manager.MTDeal.EnDealAction.DEAL_BALANCE, "Initial balance")
         if deal_id is False:
@@ -77,7 +79,10 @@ if manager.Connect(connect_instance.getLoginAddress(), connect_instance.getLogin
                 # display user balance
                 print(f"Found user {user.Login}, balance: {user.Balance}")
             # update user rights
+           
+            # user.Rights = MT5Manager.MTUser.EnUsersRights.USER_RIGHT_ALL
             user.Rights = MT5Manager.MTUser.EnUsersRights.USER_RIGHT_ENABLED | MT5Manager.MTUser.EnUsersRights.USER_RIGHT_PASSWORD | MT5Manager.MTUser.EnUsersRights.USER_RIGHT_EXPERT
+           
             # update user on server
             if not manager.UserUpdate(user):
                 print(f"Failed to update user: {MT5Manager.LastError()}")
